@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Lens",
+  "version": "0.1.0",
+  "description": "A study desk for X: topic columns, no ads, saved notes.",
+  "permissions": ["storage", "unlimitedStorage", "tabs", "alarms"],
+  "host_permissions": ["https://x.com/*", "https://twitter.com/*"],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Open Lens"
+  },
+  "commands": {
+    "open-dashboard": {
+      "suggested_key": { "default": "Alt+Shift+L" },
+      "description": "Open the Lens dashboard"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["src/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

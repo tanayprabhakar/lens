@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lens</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">Lens</div>
+      <nav id="topics" class="topics" aria-label="Topics"></nav>
+      <div class="spacer"></div>
+      <input id="search" type="search" placeholder="Filter posts  ( / )" aria-label="Filter posts" />
+      <button id="savedBtn" class="ghost">★ Saved</button>
+      <button id="settingsBtn" class="ghost">Settings</button>
+      <button id="collector" class="collector ghost" title="Collector status"><span class="dot"></span><span class="label"></span></button>
+    </header>
+    <div id="banner" class="banner" hidden></div>
+    <main id="board" class="board"></main>
+    <section id="savedView" class="view" hidden></section>
+    <section id="settingsView" class="view" hidden></section>
+    <aside id="reader" class="reader" hidden></aside>
+    <script type="module" src="dashboard.js"></script>
+  </body>
+</html>
