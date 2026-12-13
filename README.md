@@ -25,8 +25,9 @@ No X API, no server, no account to create. Everything runs in your browser on to
 X is where a lot of frontier work gets discussed first: researchers explaining papers, labs announcing models, economists reacting to a CPI print within minutes. But the feed is built to keep you scrolling, not to help you understand anything. Lens keeps the signal and drops the rest:
 
 - **Topic columns instead of one feed.** Each topic is split into columns that mirror how the subject is structured: *Lab Watch* vs *Envs & Evals*, *Macro · US* vs *Macro · India*, *Stoicism* vs *Hegel*.
+- **Concepts, explained.** Each topic ships with a glossary of its key ideas (RLVR, reward hacking, gilts, repo rate, Aufhebung…). Lens shows which concepts the current posts are discussing and underlines them in the text. Hover for a plain-English definition, or click to filter every column to that concept.
 - **Depth over engagement.** Any column can be ranked by depth, which puts long posts, threads, X Articles and linked papers first.
-- **No ads, no bait.** Promoted posts are removed, and each topic has its own blocklist: tip-selling and Telegram-group spam for markets, "sigma grindset" pseudo-Stoicism for philosophy.
+- **No ads, no bait.** Promoted posts are removed, and so are one-liners like "yes" and "lol". Each topic also has its own blocklist: tip-selling and Telegram-group spam for markets, "sigma grindset" pseudo-Stoicism for philosophy.
 - **A place to think.** Every post can be saved, tagged and annotated. Your library exports to Markdown for Obsidian, Notion or plain files.
 - **Switch subjects on a whim.** Topics are plain JSON you can edit in the dashboard. Add a new subject or a new region in a minute.
 
@@ -81,16 +82,19 @@ There's no build step: plain JavaScript, HTML and CSS. After you change the code
 | | |
 |---|---|
 | **Topic tabs** | Switch the whole set of columns |
+| **Concepts bar** | The ideas the current posts discuss, most-mentioned first. Click one to read its definition and filter every column to it. **All concepts** opens the full glossary, which works as a primer before any posts arrive |
+| **Underlined terms** | Hover for the definition; click to filter by that concept |
+| **Column title or ⤢** | Focus mode: open one column wide, with bigger text, for a proper reading session. `Esc` goes back |
 | **Latest / Depth** | Per-column sort. Depth favours long posts, threads, articles and papers, fading with age |
-| **Click a post** | Opens the reader with full text, links, quoted post and **Load full thread** |
+| **Click a post** | Opens the reader with full text, links, quoted post, **Concepts in this post** with definitions, and **Load full thread** |
 | **☆ Save** | Keeps a post forever; add tags and a note in the reader |
 | **★ Saved** | Your library, filterable by topic and tag, with **Export Markdown** |
 | **✓** on a column | Mark everything in it as read |
 | <kbd>/</kbd> · <kbd>Esc</kbd> · <kbd>s</kbd> | Filter posts · close the reader · save the open post |
 
-Unsaved posts are cleared after 21 days (configurable). Saved posts, tags and notes are never deleted.
+Unsaved posts are cleared after 21 days (configurable). Saved posts, tags and notes are never deleted. Posts under 80 characters with no link, quote or thread are hidden; change this in **Settings → Reading**.
 
-**A suggested routine:** open a topic and switch *Signal* or *Long Reads* to **Depth**. Read the top few posts properly, then save the ones that taught you something. For each saved post, write one or two sentences in the note: what's the claim, and do you buy it? Once a week, export your saved posts and look back at them.
+**A suggested routine:** open a topic and scan the concepts bar to see what's being discussed. Click any concept you can't explain yet. Then switch *Signal* or *Long Reads* to **Depth** and focus that column. Read the top few posts properly, then save the ones that taught you something. For each saved post, write one or two sentences in the note: what's the claim, and do you buy it? Once a week, export your saved posts and look back at them.
 
 ## Making it yours
 
@@ -103,6 +107,9 @@ Open **Settings → Topics**. Each topic is a JSON object:
   "skipReplies": true,
   "keywords": ["=Fed", "FOMC", "inflation", "RBI", "gilts"],
   "exclude": ["100x", "telegram", "free signals"],
+  "glossary": [
+    { "term": "Gilts", "aliases": ["gilt", "gilt yields"], "def": "UK government bonds." }
+  ],
   "columns": [
     {
       "id": "us",
@@ -130,6 +137,8 @@ Open **Settings → Topics**. Each topic is a JSON object:
 | `"minLength": 300` | Only posts at least this long (X Articles always pass) |
 | `"requireColumns": ["a", "b"]` | Also take posts that matched both column `a` and column `b` |
 | `"sort": "depth"` | Default sort for the column |
+
+**Concepts.** Each `glossary` entry has a `term`, optional `aliases` and a `def`. It's matched with the same rules as keywords and becomes a chip in the concepts bar. Add `"highlight": false` for a concept that's too common to underline. Use `"match": [...]` instead of `aliases` when the term itself shouldn't be matched, e.g. `"=Fed"` so that "fed up" doesn't count.
 
 **How keywords match.** Keywords match whole words only. ALL-CAPS terms like `RBI`, `CPI` and `RL` are case-sensitive. To force case-sensitivity on any other term, start it with `=`: `=Fed` matches the Fed but not "fed up".
 
@@ -174,6 +183,7 @@ src/content.js         reads posts on x.com, hides ads, scrolls in the collector
 src/db.js              IndexedDB storage and merging of re-captured posts
 src/match.js           topic/column matching and depth ranking
 src/profiles.js        default topics and settings
+src/glossary.js        built-in concept glossaries for the three topics
 dashboard/             the dashboard: columns, reader, saved library, settings
 ```
 
@@ -181,6 +191,6 @@ dashboard/             the dashboard: columns, reader, saved library, settings
 
 - **Side panel:** a compact companion next to x.com for saving and tagging while you browse.
 - **Explain this:** optional plain-language explanations of dense posts and jargon, with your own API key.
-- **Concept map:** link terms you've met across posts into a personal map of the field.
+- **Concept map:** show how the concepts you've met connect, across posts and over time.
 - **Spaced recall:** short review questions drawn from your saved posts and notes.
 - **More sources:** arXiv, blogs and newsletters alongside X, for the substance that tweets only link to.

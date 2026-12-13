@@ -1,3 +1,5 @@
+import { RL_GLOSSARY, MARKETS_GLOSSARY, PHILOSOPHY_GLOSSARY } from './glossary.js';
+
 // Default topics and settings. Topics are edited as JSON in the dashboard's Settings view
 // and stored in chrome.storage.local; these are only the starting point.
 
@@ -30,6 +32,7 @@ const rl = {
     'frontier lab', 'reasoning model', 'test-time compute', 'agentic',
   ],
   exclude: ['giveaway', 'airdrop', 'follow for more', 'like and retweet', 'memecoin', 'presale', 'link in bio'],
+  glossary: RL_GLOSSARY,
   columns: [
     {
       id: 'signal',
@@ -98,6 +101,7 @@ const markets = {
     '100x', 'telegram', 'free signals', 'paid group', 'join my', 'DM for', 'DM me', 'guaranteed returns',
     'to the moon', 'giveaway', 'memecoin', 'presale', 'multibagger tips', 'link in bio',
   ],
+  glossary: MARKETS_GLOSSARY,
   columns: [
     {
       id: 'us',
@@ -186,6 +190,7 @@ const philosophy = {
     'sigma', 'grindset', 'alpha male', 'high value man', 'high-value man', 'hustle culture',
     'dopamine detox', 'link in bio', 'DM me', 'giveaway',
   ],
+  glossary: PHILOSOPHY_GLOSSARY,
   columns: [
     {
       id: 'stoic',
@@ -240,6 +245,7 @@ export const DEFAULT_SETTINGS = {
   retentionDays: 21,
   collector: { enabled: false, intervalMin: 4, scrollsPerVisit: 6, scope: 'all' },
   colSort: {},
+  display: { hideShort: true, shortChars: 80 },
 };
 
 export function blankProfile(id) {
@@ -250,6 +256,7 @@ export function blankProfile(id) {
     accounts: [],
     keywords: [],
     exclude: [],
+    glossary: [],
     columns: [{ id: 'all', name: 'Everything', all: true, sort: 'latest' }],
     sources: [],
   };
@@ -257,7 +264,12 @@ export function blankProfile(id) {
 
 export async function loadProfiles() {
   const { profiles } = await chrome.storage.local.get('profiles');
-  return Array.isArray(profiles) ? profiles : structuredClone(DEFAULT_PROFILES);
+  if (!Array.isArray(profiles)) return structuredClone(DEFAULT_PROFILES);
+  // Topics saved before glossaries existed pick up the built-in one.
+  const defaults = new Map(DEFAULT_PROFILES.map((p) => [p.id, p]));
+  return profiles.map((p) =>
+    p.glossary || !defaults.has(p.id) ? p : { ...p, glossary: structuredClone(defaults.get(p.id).glossary) },
+  );
 }
 
 export function saveProfiles(profiles) {
@@ -271,6 +283,7 @@ export async function loadSettings() {
     ...settings,
     collector: { ...DEFAULT_SETTINGS.collector, ...settings.collector },
     colSort: { ...settings.colSort },
+    display: { ...DEFAULT_SETTINGS.display, ...settings.display },
   };
 }
 

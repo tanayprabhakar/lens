@@ -17,7 +17,7 @@ function pattern(term) {
 
 // Whole-word matching. ALL-CAPS terms (RBI, CPI, RL) and terms starting with "=" are
 // case-sensitive, so "=Fed" matches the Fed but not "fed up".
-export function keywordMatcher(terms = []) {
+function buildRegexes(terms = [], flags = '') {
   const sensitive = [];
   const insensitive = [];
   for (let t of terms) {
@@ -32,10 +32,63 @@ export function keywordMatcher(terms = []) {
     if (!t.trim()) continue;
     (cs ? sensitive : insensitive).push(pattern(t));
   }
-  const reCs = sensitive.length ? new RegExp(sensitive.join('|'), 'u') : null;
-  const reCi = insensitive.length ? new RegExp(insensitive.join('|'), 'iu') : null;
-  if (!reCs && !reCi) return null;
-  return (text) => !!(reCs && reCs.test(text)) || !!(reCi && reCi.test(text));
+  // Longest first, so "RL environment" wins over "RL" at the same position.
+  const join = (list) => list.sort((a, b) => b.length - a.length).join('|');
+  return [
+    sensitive.length ? new RegExp(join(sensitive), 'u' + flags) : null,
+    insensitive.length ? new RegExp(join(insensitive), 'iu' + flags) : null,
+  ].filter(Boolean);
+}
+
+export function keywordMatcher(terms = []) {
+  const res = buildRegexes(terms);
+  if (!res.length) return null;
+  return (text) => res.some((re) => re.test(text));
+}
+
+// ---------- glossary ----------
+
+const glossaryTerms = (g) => g.match || [g.term, ...(g.aliases || [])];
+
+export function compileGlossary(glossary = []) {
+  return (glossary || [])
+    .filter((g) => g && g.term && g.def)
+    .map((g) => ({ ...g, test: keywordMatcher(glossaryTerms(g)), res: buildRegexes(glossaryTerms(g), 'g') }))
+    .filter((g) => g.test);
+}
+
+export const conceptsIn = (text, glossary) => glossary.filter((g) => g.test(text));
+
+// Splits text into plain strings and { text, entry } pieces for the first mention of
+// each glossary concept, so the dashboard can underline them.
+export function highlight(text, glossary) {
+  if (!text || !glossary.length) return [text || ''];
+  const hits = [];
+  for (const entry of glossary) {
+    let first = null;
+    for (const re of entry.res) {
+      re.lastIndex = 0;
+      const m = re.exec(text);
+      if (m && (!first || m.index < first.index)) first = { index: m.index, end: m.index + m[0].length, entry };
+    }
+    if (first) hits.push(first);
+  }
+  hits.sort((a, b) => a.index - b.index || b.end - a.end);
+  const out = [];
+  let pos = 0;
+  for (const h of hits) {
+    if (h.index < pos) continue; // overlaps an earlier highlight
+    if (h.index > pos) out.push(text.slice(pos, h.index));
+    out.push({ text: text.slice(h.index, h.end), entry: h.entry });
+    pos = h.end;
+  }
+  if (pos < text.length) out.push(text.slice(pos));
+  return out;
+}
+
+// Short posts with nothing attached ("yes", "lol", "agreed") are noise for learning.
+export function isSubstantial(p, minChars = 80) {
+  return (p.text || '').length >= minChars || !!p.article || !!p.quote?.text || !!p.isThread || (p.domains || []).length > 0;
 }
 
 const handleSet = (list) => new Set((list || []).map((h) => String(h).replace(/^@/, '').toLowerCase()));
